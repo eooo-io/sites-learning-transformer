@@ -7,6 +7,8 @@
     const dark = choice === 'dark' || (choice !== 'light' && system.matches);
     document.documentElement.classList.toggle('dark', dark);
     document.querySelector('meta[name="theme-color"]').content = dark ? '#1a1522' : '#f7f6fb';
+    const action = document.getElementById('themeAction');
+    if (action) action.textContent = dark ? 'Light mode' : 'Dark mode';
     document.getElementById('themeSwitch')?.setAttribute('aria-pressed', String(dark));
   }
   apply();
