@@ -1,0 +1,58 @@
+/* Editorial Paper & Ink — approved eooo.io palette, 2026-09-11.
+ * Framework-neutral, opt-in CSS custom properties. No global styling or fonts.
+ * Default light; html.dark and html[data-theme="dark"] are supported.
+ * Prefix keeps the existing Petrol & Signal export compatible.
+ */
+:root {
+  --eooo-paper: #f7f6fb;
+  --eooo-ink: #1a1522;
+  --eooo-graphite: #504a59;
+  --eooo-gray: #756e80;
+  --eooo-signal: #fb2c36;
+  --eooo-deep-red: #c51f2b;
+  --eooo-light-background: var(--eooo-paper);
+  --eooo-light-surface: #eeebf2;
+  --eooo-light-elevated: #e3dfe9;
+  --eooo-light-foreground: var(--eooo-ink);
+  --eooo-light-secondary: var(--eooo-graphite);
+  --eooo-light-muted: #6c6378;
+  --eooo-light-border: #d4cfdb;
+  --eooo-light-border-strong: #948a9f;
+  --eooo-light-accent: var(--eooo-deep-red);
+  --eooo-dark-background: var(--eooo-ink);
+  --eooo-dark-surface: #241e2c;
+  --eooo-dark-elevated: #302838;
+  --eooo-dark-foreground: var(--eooo-paper);
+  --eooo-dark-secondary: #c4bdcd;
+  --eooo-dark-muted: #a49bab;
+  --eooo-dark-border: #443b50;
+  --eooo-dark-border-strong: #7e728b;
+  --eooo-dark-accent: var(--eooo-signal);
+  --eooo-background: var(--eooo-light-background);
+  --eooo-surface: var(--eooo-light-surface);
+  --eooo-elevated: var(--eooo-light-elevated);
+  --eooo-foreground: var(--eooo-light-foreground);
+  --eooo-secondary: var(--eooo-light-secondary);
+  --eooo-muted: var(--eooo-light-muted);
+  --eooo-border: var(--eooo-light-border);
+  --eooo-border-strong: var(--eooo-light-border-strong);
+  --eooo-accent: var(--eooo-light-accent);
+  --eooo-accent-foreground: var(--eooo-paper);
+  --eooo-primary: var(--eooo-signal);
+  --eooo-primary-foreground: var(--eooo-ink);
+  --eooo-primary-hover: #ff4c55;
+  --eooo-radius: 0rem;
+  --eooo-min-target: 44px;
+}
+:root.dark, :root[data-theme="dark"] {
+  --eooo-background: var(--eooo-dark-background);
+  --eooo-surface: var(--eooo-dark-surface);
+  --eooo-elevated: var(--eooo-dark-elevated);
+  --eooo-foreground: var(--eooo-dark-foreground);
+  --eooo-secondary: var(--eooo-dark-secondary);
+  --eooo-muted: var(--eooo-dark-muted);
+  --eooo-border: var(--eooo-dark-border);
+  --eooo-border-strong: var(--eooo-dark-border-strong);
+  --eooo-accent: var(--eooo-dark-accent);
+  --eooo-accent-foreground: var(--eooo-ink);
+}

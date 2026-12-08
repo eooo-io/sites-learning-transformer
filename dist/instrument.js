@@ -1,8 +1,9 @@
 const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
 function distribution(values){const m=Math.max(...values), e=values.map(v=>Math.exp(v-m)), z=e.reduce((a,b)=>a+b);return e.map(v=>v/z)}
 const palette={input:'#dfb584',attention:'#7bdacf',residual:'#d6e99b',mlp:'#a99bed',output:'#ffbb83'};
+const layerColors={'Token embedding':'#e7b968','Position signal':'#ff967f','Attention norm':'#9ab6ef','Query · key · value':'#73c8ff','Causal attention':'#52dfcf','Attention residual':'#c6eb8f','Feed-forward norm':'#c0a2e8','Feed-forward network':'#ae84ff','Feed-forward residual':'#ef9ecd','Final normalization':'#e1cce8','Vocabulary readout':'#ffb57d'};
 const parts=[];
-function add(name,type,group,description,read){parts.push({name,type,group,description,read,color:palette[type]});}
+function add(name,type,group,description,read){parts.push({name,type,group,description,read,color:layerColors[name]||palette[type]});}
 add('Token embedding','input','INPUT','A token ID selects a learned row of eight numbers. Each tile stands for one feature of the last word.',s=>['Embedding at the final token',s.stages[0].before]);
 add('Position signal','input','INPUT','A fixed pattern tells the decoder where the word occurs. Add it to the embedding to form the first hidden state.',s=>['Position signal added',s.stages[0].update]);
 for(let b=0;b<2;b++){

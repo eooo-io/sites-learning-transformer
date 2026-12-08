@@ -5,7 +5,7 @@ import {SVGRenderer} from './SVGRenderer.js';
 const host=document.getElementById('view'),scene=new T.Scene();
 let renderer, vector=false;
 try {renderer=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.setClearColor(0x000000,0);}
-catch {renderer=new SVGRenderer();renderer.setQuality('low');renderer.setClearColor(0x182720,1);vector=true;}
+catch {renderer=new SVGRenderer();renderer.setQuality('low');renderer.setClearColor(0x241e2c,1);vector=true;}
 host.append(renderer.domElement);
 renderer.domElement.setAttribute('aria-label','Rotatable exploded view of the decoder. All components can also be selected in the inspector.');
 const camera=new T.OrthographicCamera(-9,9,9,-9,.1,180),controls=new OrbitControls(camera,renderer.domElement);
@@ -21,7 +21,7 @@ function stroke(parent,coords,col){const g=new T.BufferGeometry().setFromPoints(
 function ring(parent,w,d,y,col){stroke(parent,[[-w,y,-d],[w,y,-d],[w,y,d],[-w,y,d],[-w,y,-d]],col);}
 function bead(parent,x,y,z,r,col){const m=new T.Mesh(sphere,material(col,true));m.position.set(x,y,z);m.scale.setScalar(r);parent.add(m);}
 const nodes=[],targets=[],attentionTiles=[];let compact=false;const positions=parts.map((p,i)=>-6.55+i*.72+(i>=2?.29:0)+(i>=9?.5:0)+(i>=16?.32:0));
-const dark='#28413b', nickel='#708e80';
+const dark='#393344', nickel='#978da1';
 parts.forEach((p,i)=>{
  const g=new T.Group();g.userData.index=i;g.position.y=positions[i];scene.add(g);nodes.push(g);
  const c=p.color;let w=2.15,d=.88;
@@ -46,21 +46,41 @@ parts.forEach((p,i)=>{
  g.traverse(o=>{if(o.isMesh){o.userData.index=i;targets.push(o);}});
 });
 const floor=positions[0]-.55;
-block(scene,0,floor-.13,0,5.75,.25,2.9,'#354941');ring(scene,2.88,1.46,floor+.015,'#9bb2a0');
+block(scene,0,floor-.13,0,5.75,.25,2.9,'#4a4252');ring(scene,2.88,1.46,floor+.015,'#9bb2a0');
 for(const x of [-2.64,2.64])for(const z of [-1.14,1.14]){
- stroke(scene,[[x,floor,z],[x,positions.at(-1)+.33,z]],'#51675d');bead(scene,x,positions.at(-1)+.33,z,.055,'#b3c9b5');
+ stroke(scene,[[x,floor,z],[x,positions.at(-1)+.33,z]],'#60576a');bead(scene,x,positions.at(-1)+.33,z,.055,'#b3c9b5');
 }
-const grid=new T.GridHelper(20,20,0x4c6056,0x30443a);grid.material.color.set('#405448');grid.position.y=floor-.29;scene.add(grid);
+const grid=new T.GridHelper(20,20,0x4c6056,0x30443a);grid.material.color.set('#4c4457');grid.position.y=floor-.29;scene.add(grid);
 const halo=new T.Group();ring(halo,2.59,1.13,.02,'#efffcb');for(const x of [-2.59,2.59])for(const z of [-1.13,1.13])bead(halo,x,.02,z,.065,'#f3ffd1');scene.add(halo);
 for(const item of [...nodes,halo])item.scale.set(1.48,1,1.35);
 for(const object of scene.children){if(!nodes.includes(object)&&object!==halo&&object!==grid&& !object.isLight){object.scale.x*=1.48;object.scale.z*=1.35;object.position.x*=1.48;object.position.z*=1.35;}}
+// World-space arrows follow the assembly as it orbits or changes spacing.
+const flowRail=new T.Group();
+scene.add(flowRail);
+const flowColor='#ffd186', shaft=new T.CylinderGeometry(.026,.026,1,8);
+const rail=new T.Mesh(shaft,material(flowColor,true));
+flowRail.add(rail);
+const tips=[0,2,5,9,12,16,17].map(index=>{
+ const cone=new T.Mesh(new T.ConeGeometry(.15,.43,8),material(flowColor,true));
+ flowRail.add(cone);return {index,cone};
+});
+const flowCursor=new T.Mesh(new T.OctahedronGeometry(.17),material('#fff3cd',true));
+flowRail.add(flowCursor);
+flowRail.position.set(-4.05,0,1.15);
+function updateFlowRail(){
+ const bottom=nodes[0].position.y,top=nodes.at(-1).position.y;
+ rail.position.y=(bottom+top)/2;rail.scale.y=top-bottom;
+ for(const {index,cone} of tips)cone.position.y=nodes[index].position.y;
+ flowCursor.position.y=nodes[selected].position.y;
+}
 function refreshTiles(){for(const {tile,b,h,j,k} of attentionTiles){
  const share=snapshot.tape[b].allWeights[j]?.[h]?.[k];tile.visible=share!==undefined;
- if(tile.visible){const c=new T.Color('#28423c').lerp(new T.Color('#c6fff0'),Math.sqrt(share));tile.material=material('#'+c.getHexString(),true);}
+ if(tile.visible){const c=new T.Color('#2e3946').lerp(new T.Color('#63eee0'),Math.sqrt(share));tile.material=material('#'+c.getHexString(),true);}
 }}
 refreshTiles();
 const pin=document.getElementById('pin');
 function paint(){
+ updateFlowRail();
  const layer=nodes[selected];halo.position.y=layer.position.y;
  renderer.render(scene,camera);
  for(const [id,index] of [['blockOne',5],['blockTwo',12]]){const el=document.getElementById(id);const v=new T.Vector3(-3.9,nodes[index].position.y,0).project(camera);el.style.left=Math.max(8,Math.min(host.clientWidth-90,(1+v.x)*host.clientWidth/2-74))+'px';el.style.top=(1-v.y)*host.clientHeight/2+'px';el.hidden=camera.zoom>1.5;}
