@@ -23,13 +23,30 @@ let selected=4, snapshot, timer=null;
 const selector=get('component'), promptSelect=get('prompt');
 parts.forEach((v,i)=>selector.add(new Option(v.group+' / '+v.name,i)));
 ['the dog near the gate','the cat near the gate','the bird in the garden','a cow by the window','the dog','the cat'].forEach(v=>promptSelect.add(new Option(v,v)));
-function predict(){const tokens=promptSelect.value.split(' '),tape=[],stages=runDecoder(tokens,decoderWeights,tape);
+let generatedTokens=[];
+function predict(){const tokens=[...promptSelect.value.split(' '),...generatedTokens],tape=[],stages=runDecoder(tokens,decoderWeights,tape);
 const top=distribution(stages.at(-1).logits).map((p,i)=>({p,word:decoderWeights.vocab[i+1]})).sort((a,b)=>b.p-a.p).slice(0,3);
-snapshot={tokens,tape,stages,top};get('forecast').innerHTML=top[0].word+' <small>'+ (top[0].p*100).toFixed(2)+'%</small>';inspect(selected);}
+snapshot={tokens,tape,stages,top};
+get('sequence').textContent=tokens.join(' ');
+get('restart').disabled=!generatedTokens.length;
+get('candidates').textContent=top.map(({word,p})=>word+' '+(p*100).toFixed(2)+'%').join(' · ');
+get('passInfo').textContent=generatedTokens.length?'Pass '+(generatedTokens.length+1)+' · “'+generatedTokens.at(-1)+'” is now input '+tokens.length+'. Earlier positions keep their states.':'Pass 1 · Draw from the full forecast to start the next pass.';
+get('forecast').innerHTML=top[0].word+' <small>'+ (top[0].p*100).toFixed(2)+'%</small>';inspect(selected);}
 function inspect(i){selected=i;selector.value=i;const p=parts[i];document.documentElement.style.setProperty('--accent',p.color);get('family').textContent=p.group+'  /  '+String(i+1).padStart(2,'0')+' OF '+parts.length;get('part').textContent=p.name;get('description').textContent=p.description;let [label,vals,labels]=p.read(snapshot);const max=Math.max(.00001,...vals.map(Math.abs));get('readout').innerHTML='<div class="metric">'+label+'<div class="vector" aria-hidden="true">'+vals.map(v=>'<i style="height:'+Math.max(3,Math.abs(v)/max*100)+'%;opacity:'+(v<0?.36:.9)+'"></i>').join('')+'</div><details><summary>Inspect values</summary>'+vals.map((v,j)=>(labels?.[j]||'Feature '+(j+1))+': '+v.toFixed(4)).join(' · ')+'</details></div>';get('prev').disabled=i===0;get('next').disabled=i===parts.length-1;window.dispatchEvent(new CustomEvent('partchange',{detail:i}));}
 function stop(){clearInterval(timer);timer=null;get('play').textContent='Trace the forward pass';get('traceStatus').textContent='';}
 function pick(i){stop();inspect(i);}
-selector.onchange=()=>pick(+selector.value);get('prev').onclick=()=>pick(selected-1);get('next').onclick=()=>pick(selected+1);promptSelect.onchange=predict;
+selector.onchange=()=>pick(+selector.value);get('prev').onclick=()=>pick(selected-1);get('next').onclick=()=>pick(selected+1);promptSelect.onchange=()=>{stop();generatedTokens=[];predict();};
+function generateToken(){
+  stop();
+  const chances=distribution(snapshot.stages.at(-1).logits);
+  let draw=Math.random(),i=0;
+  while(i<chances.length-1 && (draw-=chances[i])>=0)i++;
+  generatedTokens.push(decoderWeights.vocab[i+1]);
+  window.dispatchEvent(new Event('generationstep'));
+  predict();
+}
+get('generate').onclick=get('mapGenerate').onclick=generateToken;
+get('restart').onclick=()=>{stop();generatedTokens=[];window.dispatchEvent(new Event('generationstep'));predict();};
 get('play').onclick=()=>{if(timer){stop();return}inspect(0);get('play').textContent='Pause trace';get('traceStatus').textContent='Tracing '+promptSelect.value;timer=setInterval(()=>{if(selected===parts.length-1){stop();get('traceStatus').textContent='Forecast ready';}else inspect(selected+1)},1500);};
 predict();
 

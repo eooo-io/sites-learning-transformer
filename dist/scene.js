@@ -74,7 +74,8 @@ function updateFlowRail(){
  flowCursor.position.y=nodes[selected].position.y;
 }
 function refreshTiles(){for(const {tile,b,h,j,k} of attentionTiles){
- const share=snapshot.tape[b].allWeights[j]?.[h]?.[k];tile.visible=share!==undefined;
+ const offset=Math.max(0,snapshot.tokens.length-5);
+ const share=snapshot.tape[b].allWeights[j+offset]?.[h]?.[k+offset];tile.visible=share!==undefined;
  if(tile.visible){const c=new T.Color('#2e3946').lerp(new T.Color('#63eee0'),Math.sqrt(share));tile.material=material('#'+c.getHexString(),true);}
 }}
 refreshTiles();
