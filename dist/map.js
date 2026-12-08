@@ -1,3 +1,4 @@
+(() => {
 const svgNS='http://www.w3.org/2000/svg';
 const drawing=get('mapDrawing');
 let mapOn=false,headIndex=0,position=null,previousPrompt='',comparison=false;
@@ -22,16 +23,23 @@ function strip(x,y,values,changed=false){
   values.forEach((v,i)=>{const cell=box(x+i*10,y-8,8,16,v<0?'negative':'positive');cell.setAttribute('opacity',.25+.75*Math.tanh(Math.abs(v)));});
 }
 function mapView(on){
-  mapOn=on;get('mode3').setAttribute('aria-pressed',!on);get('mode2').setAttribute('aria-pressed',on);
+  mapOn=on;get('mode3').setAttribute('aria-current',!on);get('mode2').setAttribute('aria-current',on);
   get('assembly').classList.toggle('mapMode',on);get('mapPane').hidden=!on;
   get('focusCam').hidden=on;document.querySelector('.viewport').hidden=on;
   inspect(selected);
 }
-function chooseView(on){
-  history.replaceState(null,'',on?'#signal-map':location.pathname+location.search);
-  mapView(on);
+function syncViewFromLocation(){
+  const requested = location.hash === '#signal-map';
+  if (requested !== mapOn) mapView(requested);
 }
-get('mode3').onclick=()=>chooseView(false);get('mode2').onclick=()=>chooseView(true);
+// Native fragment links also work in embedded browsers with restricted history APIs.
+for(const [id,on] of [['mode3',false],['mode2',true]]){
+  get(id).addEventListener('click',event=>{
+    if(event.button===0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) mapView(on);
+  });
+}
+window.addEventListener('hashchange',syncViewFromLocation);
+window.addEventListener('pageshow',syncViewFromLocation);
 get('mapToken').onchange=e=>{position=+e.target.value;inspect(selected);};
 [get('head1'),get('head2')].forEach((el,i)=>el.onclick=()=>{headIndex=i;pick(selected>=9&&selected<=15?11:4);});
 get('swap').onclick=()=>{
@@ -105,3 +113,5 @@ function renderMap(){
 window.addEventListener('partchange',renderMap);
 
 if(location.hash==='#signal-map')mapView(true);
+
+})();
